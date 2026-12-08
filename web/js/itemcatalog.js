@@ -34,7 +34,7 @@ export async function renderItemCatalog(container, [folder], _p, { setTitle }) {
       h('tbody', null, r.items.map(it => h('tr', { class: 'clickable', onclick: () => { location.hash = '#/item/' + it.id; } },
         h('td', { class: 'mono' }, it.part_number), h('td', null, it.description || '—'), h('td', null, it.item_type),
         h('td', null, it.revision), h('td', null, h('span', { class: 'chip st-' + it.state }, it.state.replace('_', ' '))),
-        h('td', { class: 'num' }, String(it.linked_files)))))
+        h('td', { class: 'num' }, String(it.linked_files))))))
       : h('div', { class: 'empty' }, 'No Items in this folder.');
     mount(main, h('div', { class: 'panel-h', style: { gap: '10px', flexWrap: 'wrap' } },
       h('div', { style: { flex: 1 } }, h('h2', null, 'Items'), crumbs), filter,
