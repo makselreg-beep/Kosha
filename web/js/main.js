@@ -2,6 +2,7 @@
 import { S, h, mount, icon, logo, api, get, post, toast, fail, initials, logout, contextMenu, closeMenu, store, can } from './core.js';
 import { renderHome } from './home.js';
 import { renderExplorer } from './explorer.js';
+import { renderItemCatalog } from './itemcatalog.js';
 import { closeViewer } from './viewer.js';
 import { renderDoc, renderItem } from './docpage.js';
 import { renderBoms, renderBom } from './bom.js';
@@ -36,6 +37,7 @@ const NAV_KEY = { home: 'nav.home', kosha: 'nav.explorer', inputs: 'nav.inputs',
 const NAV = [
   ['home', 'Home', 'home', '#/home'],
   ['kosha', 'Explorer', 'kosha', '#/files'],
+  ['items', 'Items', 'box', '#/items'],
   ['inputs', 'Inputs', 'layers', '#/inputs'],
   ['boms', 'BOMs', 'bom', '#/boms'],
   ['changes', 'Changes', 'change', '#/changes'],
@@ -55,6 +57,7 @@ const homeRoute = () => (isVendor() ? '#/projects' : '#/home');
 const ROUTES = [
   [/^#\/home$/, 'home', () => renderHome],
   [/^#\/files(?:\/(\d+))?$/, 'kosha', () => renderExplorer],
+  [/^#\/items(?:\/(\d+))?$/, 'boms', () => renderItemCatalog],
   [/^#\/doc\/(\d+)$/, 'kosha', () => renderDoc],
   [/^#\/bin$/, 'kosha', () => renderBin],
   [/^#\/shares$/, 'kosha', () => renderShares],
@@ -205,7 +208,7 @@ window.addEventListener('kosha:changed', () => setTimeout(refreshBadges, 300));
 // user's hands).
 let live = null;
 let liveRetry = null;
-const LIST_PAGES = new Set(['home', 'files', 'boms', 'changes', 'ecrs', 'deviations', 'common', 'inputs', 'projects']);
+const LIST_PAGES = new Set(['home', 'files', 'items', 'boms', 'changes', 'ecrs', 'deviations', 'common', 'inputs', 'projects']);
 const PAGE_ID = { doc: 'document_id', item: 'item_id', bom: 'bom_id', change: 'change_id', ecr: 'change_request_id',
   deviation: 'deviation_id' };
 
