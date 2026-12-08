@@ -45,23 +45,23 @@ def item_catalog(req: Req):
         "SELECT f.id, f.parent_id, f.name, f.created_at, "
         "(SELECT COUNT(*) FROM items i WHERE i.folder_id = f.id" + sc.items() + ") AS item_count "
         "FROM folders f WHERE 1 = 1" + sc.folders() + " ORDER BY f.name COLLATE NOCASE")
-    where = ["1 = 1"] + [sc.items()]
+    where = "1 = 1" + sc.items()
     params: list = []
     if req.q("folder_id"):
-        where.append("i.folder_id = ?")
+        where += " AND i.folder_id = ?"
         params.append(int(req.q("folder_id")))
     q = (req.q("q") or "").strip()
     if q:
-        where.append("(i.part_number LIKE ? OR i.description LIKE ?)")
+        where += " AND (i.part_number LIKE ? OR i.description LIKE ?)"
         params.extend([f"%{q}%"] * 2)
     if req.q("state"):
-        where.append("i.state = ?")
+        where += " AND i.state = ?"
         params.append(req.q("state"))
     items = db.rows(
         "SELECT i.id, i.part_number, i.description, i.item_type, i.material, i.revision, i.state, i.make_buy, "
         "i.folder_id, i.updated_at, (SELECT COUNT(*) FROM item_documents l JOIN documents d "
         "ON d.id = l.document_id WHERE l.item_id = i.id AND l.active = 1 AND d.deleted = 0) AS linked_files "
-        "FROM items i WHERE " + " AND ".join(where) + " ORDER BY i.part_number LIMIT 1000", params)
+        "FROM items i WHERE " + where + " ORDER BY i.part_number LIMIT 1000", params)
     return {"folders": folders, "items": items}
 
 
