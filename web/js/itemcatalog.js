@@ -39,7 +39,7 @@ export async function renderItemCatalog(container, [folder], _p, { setTitle }) {
     mount(main, h('div', { class: 'panel-h', style: { gap: '10px', flexWrap: 'wrap' } },
       h('div', { style: { flex: 1 } }, h('h2', null, 'Items'), crumbs), filter,
       can('engineer') ? h('button', { class: 'btn', onclick: newFolder }, icon('folderPlus', 16), 'New folder') : null,
-      can('engineer') ? h('button', { class: 'btn primary', onclick: newItem }, icon('plus', 16), 'New Item') : null), table);
+      can('engineer') ? h('button', { class: 'btn primary', onclick: newItem }, icon('plus', 16), 'New Item') : null, table));
     drawTree();
     history.replaceState(null, '', '#/items/' + (C.current || ''));
   }
