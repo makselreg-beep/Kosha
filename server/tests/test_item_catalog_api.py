@@ -44,4 +44,4 @@ def test_item_document_links_can_pin_a_version_and_follow_latest(kosha):
 
     eng.call("DELETE", f"/api/item-document-links/{link['link_id']}")
     assert eng.call("GET", f"/api/items/{item['id']}/documents")["links"] == []
-    assert eng.call("GET", f"/api/documents/{doc_id}")["latest_version"] == 2
+    assert eng.call("GET", f"/api/documents/{doc_id}")["version"] == 2
