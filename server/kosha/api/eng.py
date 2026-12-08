@@ -83,7 +83,7 @@ def item(req: Req):
     access.check_item(iid)
     it["props"] = json.loads(it.pop("props_json") or "{}")
     names = lifecycle.user_names()
-    docs = _with_preview(db.rows(DOC_SELECT +
+    docs = _with_preview(db.rows(DOC_SELECT.replace("SELECT d.*", "SELECT DISTINCT d.*") +
                                  "LEFT JOIN item_documents l ON l.document_id = d.id AND l.item_id = ? AND l.active = 1 "
                                  "WHERE (d.item_id = ? OR l.id IS NOT NULL) AND d.deleted = 0" + access.scope().documents() +
                                  " ORDER BY d.filename COLLATE NOCASE", (iid, iid)), names)
