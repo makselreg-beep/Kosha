@@ -32,7 +32,7 @@ import { renderShop } from './shop.js';
 import { renderLegacy } from './legacy.js';
 import { maybeStartTour, startTour } from './tour.js';
 
-const NAV_KEY = { home: 'nav.home', kosha: 'nav.explorer', inputs: 'nav.inputs', boms: 'nav.boms', changes: 'nav.changes',
+const NAV_KEY = { home: 'nav.home', kosha: 'nav.explorer', items: 'nav.items', inputs: 'nav.inputs', boms: 'nav.boms', changes: 'nav.changes',
   deviations: 'nav.deviations', quality: 'nav.quality', erp: 'nav.erp', common: 'nav.duplicates', library: 'nav.library', projects: 'nav.my_projects' };
 const NAV = [
   ['home', 'Home', 'home', '#/home'],
@@ -57,7 +57,7 @@ const homeRoute = () => (isVendor() ? '#/projects' : '#/home');
 const ROUTES = [
   [/^#\/home$/, 'home', () => renderHome],
   [/^#\/files(?:\/(\d+))?$/, 'kosha', () => renderExplorer],
-  [/^#\/items(?:\/(\d+))?$/, 'boms', () => renderItemCatalog],
+  [/^#\/items(?:\/(\d+))?$/, 'items', () => renderItemCatalog],
   [/^#\/doc\/(\d+)$/, 'kosha', () => renderDoc],
   [/^#\/bin$/, 'kosha', () => renderBin],
   [/^#\/shares$/, 'kosha', () => renderShares],
