@@ -83,8 +83,10 @@ def item(req: Req):
     access.check_item(iid)
     it["props"] = json.loads(it.pop("props_json") or "{}")
     names = lifecycle.user_names()
-    docs = _with_preview(db.rows(DOC_SELECT + "WHERE d.item_id = ? AND d.deleted = 0" + access.scope().documents(),
-                                 (iid,)), names)
+    docs = _with_preview(db.rows(DOC_SELECT +
+                                 "LEFT JOIN item_documents l ON l.document_id = d.id AND l.item_id = ? AND l.active = 1 "
+                                 "WHERE (d.item_id = ? OR l.id IS NOT NULL) AND d.deleted = 0" + access.scope().documents() +
+                                 " ORDER BY d.filename COLLATE NOCASE", (iid, iid)), names)
     item_boms = db.rows("SELECT id, revision, state, source, updated_at FROM boms WHERE item_id = ? ORDER BY id DESC", (iid,))
     jobs = db.rows("SELECT * FROM erp_jobs WHERE (kind IN ('item','refresh') AND entity_id = ?) OR (kind = 'bom' AND "
                    "entity_id IN (SELECT id FROM boms WHERE item_id = ?)) ORDER BY id DESC LIMIT 20", (iid, iid))
