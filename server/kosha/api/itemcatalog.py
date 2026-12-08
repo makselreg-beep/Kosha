@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from .. import access, db, lifecycle
 from ..web import Req, api, bad, conflict, not_found
-from .core import DOC_SELECT, _with_preview
 
 
 def _item_or_404(item_id: int) -> dict:
@@ -16,7 +15,6 @@ def _item_or_404(item_id: int) -> dict:
 
 
 def _link_rows(item_id: int) -> list[dict]:
-    names = lifecycle.user_names()
     rows = db.rows(
         "SELECT l.id AS link_id, l.item_id, l.document_id, l.role, l.configuration, l.version_policy, "
         "l.version_id, l.created_at AS linked_at, d.filename, d.ext, d.doc_type, d.revision, d.state, "
