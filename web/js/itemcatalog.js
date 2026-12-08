@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Folder-based Item catalogue. Reuses Kosha's folder tree and role/access rules.
-import { S, h, mount, icon, get, post, toast, fail, dialog, can, store } from './core.js';
+import { S, h, mount, icon, get, post, del, toast, fail, dialog, can, store } from './core.js';
 
 const C = { folders: [], byId: new Map(), kids: new Map(), current: null, filter: '', expanded: new Set(store('item-folders') || []) };
 const changed = () => window.dispatchEvent(new Event('kosha:changed'));
