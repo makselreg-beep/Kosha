@@ -161,7 +161,10 @@ def create_bom(req: Req):
         item_id = boms.ensure_item(req.b("part_number"), req.b("description") or "", req.uid)
     if not item_id:
         raise bad("Choose the assembly item")
-    bid = boms.create(req.uid, int(item_id), req.b("revision"), "manual")
+    source = str(req.b("source") or "manual").strip().lower()
+    if source not in ("manual", "solidworks", "kompas_v21", "file_references"):
+        raise bad("Unsupported BOM source.")
+    bid = boms.create(req.uid, int(item_id), req.b("revision"), source)
     return {"bom_id": bid}
 
 
@@ -185,7 +188,10 @@ def put_lines(req: Req):
     if lines is None:
         raise bad("lines are required")
     apisafety.guard(req, "boms", bid, "this BOM")
-    boms.set_lines(req.uid, bid, lines)
+    source = req.b("source")
+    if source is not None and source not in ("manual", "solidworks", "kompas_v21", "file_references"):
+        raise bad("Unsupported BOM source.")
+    boms.set_lines(req.uid, bid, lines, source=source)
     with db.tx():
         apisafety.bump("boms", bid, req.uid)
     return get_bom(req)
