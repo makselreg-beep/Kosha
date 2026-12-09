@@ -26,7 +26,8 @@ DOC_TYPES = {
 }
 
 CAD_LABEL = {
-    "sldprt": "SolidWorks part", "sldasm": "SolidWorks assembly", "slddrw": "SolidWorks drawing",\n    "m3d": "KOMPAS-3D part", "a3d": "KOMPAS-3D assembly",
+    "sldprt": "SolidWorks part", "sldasm": "SolidWorks assembly", "slddrw": "SolidWorks drawing",
+    "m3d": "KOMPAS-3D part", "a3d": "KOMPAS-3D assembly",
     "dwg": "DWG drawing (AutoCAD / GStarCAD)", "dxf": "DXF drawing", "pdf": "PDF", "step": "STEP model",
     "stp": "STEP model", "stl": "STL mesh", "igs": "IGES model", "iges": "IGES model",
     "docx": "Word document", "xlsx": "Excel workbook", "xlsm": "Excel workbook", "pptx": "PowerPoint slides",
