@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Folder-based Item catalogue. Reuses Kosha's folder tree and role/access rules.
-import { h, mount, icon, get, post, del, toast, fail, dialog, can, store } from './core.js';
+import { h, mount, icon, get, post, patch, del, toast, fail, dialog, can, store } from './core.js';
 
 const C = { folders: [], byId: new Map(), kids: new Map(), current: null, filter: '', expanded: new Set(store('item-folders') || []) };
 const changed = () => window.dispatchEvent(new Event('kosha:changed'));
@@ -81,7 +81,7 @@ export async function renderItemCatalog(container, [folder], _p, { setTitle }) {
       actions: [{ label: 'Cancel' }, { label: 'Create Item', primary: true, onClick: async () => {
         if (!pn.value.trim()) { toast('Part number is required', 'err'); return false; }
         const x = await post('/api/items', { part_number: pn.value, description: desc.value, item_type: type.value });
-        if (C.current) await post('/api/items/' + x.item.id + '/folder', { folder_id: C.current });
+        if (C.current) await patch('/api/items/' + x.item.id + '/folder', { folder_id: C.current });
         changed(); location.hash = '#/item/' + x.item.id;
       } }] });
   }
