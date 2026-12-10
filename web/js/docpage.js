@@ -9,6 +9,7 @@ import { mountRecordPanels } from './deviations.js';
 import { classifyBox, drawingCheckBox, ocrBox } from './ai.js';
 import { itemBadges, masterPanel, oemPanel } from './itemmaster.js';
 import { favButton } from './workbench.js';
+import { itemLinksPanel } from './itemcatalog.js';
 
 const changed = () => window.dispatchEvent(new Event('kosha:changed'));
 
@@ -271,6 +272,7 @@ export async function renderItem(container, [id], _p, { setTitle }) {
     const field = (key, label, el) => { f[key] = el; el.id = `it-${key}`; return h('div', { class: 'field' }, h('label', { for: el.id }, label), el); };
     const sel = (key, opts) => h('select', { class: 'input' }, opts.map(([v, l]) => h('option', { value: v, selected: it[key] === v }, l)));
     const editable = can('engineer');
+    const linkedFilesPanel = await itemLinksPanel(it, load);
     mount(container, h('div', { class: 'page-pad' },
       h('div', { class: 'page-head' }, h('div', { style: { flex: 1 } }, h('div', { class: 'small muted' }, 'Part'),
         h('h1', { class: 'mono' }, it.part_number, ' ', favButton('item', it.id)), h('div', { class: 'sub' }, it.description),
@@ -301,6 +303,7 @@ export async function renderItem(container, [id], _p, { setTitle }) {
         oemPanel(r, load),
         h('section', { class: 'panel' }, h('div', { class: 'panel-h' }, h('h2', null, `Files (${r.documents.length})`)),
           r.documents.length ? docTable(r.documents) : h('div', { class: 'empty' }, 'No files yet (purchased parts often have none).')),
+        linkedFilesPanel,
         h('section', { class: 'panel' }, h('div', { class: 'panel-h' }, h('h2', null, 'BOMs'), h('span', { class: 'spacer' }),
           can('engineer') ? h('button', { class: 'btn sm', onclick: async () => { try { const x = await post('/api/boms', { item_id: it.id }); location.hash = `#/bom/${x.bom_id}`; } catch (e) { fail(e); } } }, icon('plus', 14), 'New BOM') : null),
           r.boms.length ? h('table', { class: 'tbl' }, h('tbody', null, r.boms.map(b => h('tr', { class: 'clickable', onclick: () => { location.hash = `#/bom/${b.id}`; } },

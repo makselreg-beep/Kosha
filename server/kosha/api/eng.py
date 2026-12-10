@@ -83,8 +83,10 @@ def item(req: Req):
     access.check_item(iid)
     it["props"] = json.loads(it.pop("props_json") or "{}")
     names = lifecycle.user_names()
-    docs = _with_preview(db.rows(DOC_SELECT + "WHERE d.item_id = ? AND d.deleted = 0" + access.scope().documents(),
-                                 (iid,)), names)
+    docs = _with_preview(db.rows(DOC_SELECT.replace("SELECT d.*", "SELECT DISTINCT d.*") +
+                                 "LEFT JOIN item_documents l ON l.document_id = d.id AND l.item_id = ? AND l.active = 1 "
+                                 "WHERE (d.item_id = ? OR l.id IS NOT NULL) AND d.deleted = 0" + access.scope().documents() +
+                                 " ORDER BY d.filename COLLATE NOCASE", (iid, iid)), names)
     item_boms = db.rows("SELECT id, revision, state, source, updated_at FROM boms WHERE item_id = ? ORDER BY id DESC", (iid,))
     jobs = db.rows("SELECT * FROM erp_jobs WHERE (kind IN ('item','refresh') AND entity_id = ?) OR (kind = 'bom' AND "
                    "entity_id IN (SELECT id FROM boms WHERE item_id = ?)) ORDER BY id DESC LIMIT 20", (iid, iid))
@@ -159,7 +161,10 @@ def create_bom(req: Req):
         item_id = boms.ensure_item(req.b("part_number"), req.b("description") or "", req.uid)
     if not item_id:
         raise bad("Choose the assembly item")
-    bid = boms.create(req.uid, int(item_id), req.b("revision"), "manual")
+    source = str(req.b("source") or "manual").strip().lower()
+    if source not in ("manual", "solidworks", "kompas_v21", "file_references"):
+        raise bad("Unsupported BOM source.")
+    bid = boms.create(req.uid, int(item_id), req.b("revision"), source)
     return {"bom_id": bid}
 
 
@@ -183,7 +188,10 @@ def put_lines(req: Req):
     if lines is None:
         raise bad("lines are required")
     apisafety.guard(req, "boms", bid, "this BOM")
-    boms.set_lines(req.uid, bid, lines)
+    source = req.b("source")
+    if source is not None and source not in ("manual", "solidworks", "kompas_v21", "file_references"):
+        raise bad("Unsupported BOM source.")
+    boms.set_lines(req.uid, bid, lines, source=source)
     with db.tx():
         apisafety.bump("boms", bid, req.uid)
     return get_bom(req)
